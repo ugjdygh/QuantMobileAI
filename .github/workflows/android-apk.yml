@@ -40,15 +40,20 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Align Java and Kotlin JVM targets
+      - name: Configure Android Java and Kotlin 17 targets
         run: |
           cat >> QuantMobileAI/app/build.gradle.kts <<'EOF'
 
-          // Keep Java and Kotlin bytecode targets aligned for CI builds.
-          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
-              sourceCompatibility = "17"
-              targetCompatibility = "17"
+          // Explicit Android DSL configuration: JavaCompile tasks inherit these
+          // values from the Android Gradle Plugin's compileOptions.
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
           }
+
+          // Kotlin 2.0.21 still uses kotlinOptions for its JVM target.
           tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
               kotlinOptions.jvmTarget = "17"
           }
